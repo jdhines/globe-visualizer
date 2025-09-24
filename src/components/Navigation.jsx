@@ -5,9 +5,10 @@ export default function Navigation() {
   const location = useLocation();
   
   const navItems = [
-    { path: '/', label: 'Globe (Polygons)' },
-    { path: '/hex', label: 'Globe (Hex)' },
-    { path: '/spikes', label: 'Globe (Spikes)' },
+    { path: '/', label: 'Country shapes' },
+    { path: '/hex', label: 'Country hexagons' },
+    { path: '/spikes', label: 'Spikes' },
+    { path: '/pins', label: 'Pins' },
   ];
 
   return (

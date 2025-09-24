@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import Globe from 'globe.gl'
 import { useNavigate } from 'react-router-dom';
+import { useGlobeData } from '../contexts/GlobeDataContext';
 
 function GlobeComponent() {
     const globeRef = useRef(null)
@@ -15,7 +16,7 @@ function GlobeComponent() {
         fetch('/src/data/countries.geojson')
             .then(res => res.json())
             .then(countriesData => {
-                // Highlight 10 random polygons
+                // Use consistent highlighting from context
                 const highlightColors = ['#e11d48', '#facc15', '#22c55e']; // red, yellow, green
                 const features = countriesData.features.map(f => ({ ...f }));
                 const highlightCount = 10;
@@ -32,14 +33,15 @@ function GlobeComponent() {
                 });
 
                 // Only show highlighted polygons to reduce rendering load
-                const highlightedFeatures = features.filter(f => f.properties.highlightColor !== '#ccc');
+                // const highlightedFeatures = features.filter(f => f.properties.highlightColor !== '#ccc');
                 
                 countriesDataRef.current = { ...countriesData, features };
 
                 const globe = new Globe(globeRef.current)
                     .globeImageUrl('//cdn.jsdelivr.net/npm/three-globe/example/img/earth-blue-marble.jpg')
-                    .hexPolygonsData(highlightedFeatures)
-                    .hexPolygonResolution(1)
+                    // .hexPolygonsData(highlightedFeatures)
+                    .hexPolygonsData(features)
+                    .hexPolygonResolution(2)
                     .hexPolygonMargin(0.5)
                     .hexPolygonUseDots(false)
                     .hexPolygonColor(({ properties }) => properties.highlightColor)
@@ -69,7 +71,7 @@ function GlobeComponent() {
                     }
                 };
             });
-    }, []);
+    }, [navigate]);
 
     return (
         <div className="w-full h-screen bg-black overflow-hidden">

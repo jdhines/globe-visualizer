@@ -1,12 +1,14 @@
 import { useEffect, useRef } from 'react'
 import Globe from 'globe.gl'
 import { useNavigate } from 'react-router-dom';
+import { useGlobeData } from '../contexts/GlobeDataContext';
 
 function GlobeComponent() {
     const globeRef = useRef(null)
     const globeInstance = useRef(null)
     const countriesDataRef = useRef(null)
     const navigate = useNavigate();
+    const { assignHighlightColors } = useGlobeData();
 
     useEffect(() => {
         if (!globeRef.current || globeInstance.current) return;
@@ -15,21 +17,8 @@ function GlobeComponent() {
         fetch('/src/data/countries.geojson')
             .then(res => res.json())
             .then(countriesData => {
-                // Highlight 10 random polygons
-                const highlightColors = ['#e11d48', '#facc15', '#22c55e']; // red, yellow, green
-                const features = countriesData.features.map(f => ({ ...f }));
-                const highlightCount = 10;
-                const highlightIndexes = new Set();
-                while (highlightIndexes.size < highlightCount) {
-                    highlightIndexes.add(Math.floor(Math.random() * features.length));
-                }
-                features.forEach((f, i) => {
-                    if (highlightIndexes.has(i)) {
-                        f.properties.highlightColor = highlightColors[Math.floor(Math.random() * highlightColors.length)];
-                    } else {
-                        f.properties.highlightColor = '#ccc';
-                    }
-                });
+                // Use consistent highlighting from context
+                const features = assignHighlightColors(countriesData.features);
 
                 // Only show highlighted polygons to reduce rendering load
                 const highlightedFeatures = features.filter(f => f.properties.highlightColor !== '#ccc');
@@ -69,7 +58,7 @@ function GlobeComponent() {
                     }
                 };
             });
-    }, []);
+    }, [navigate, assignHighlightColors]);
 
     return (
         <div className="w-full h-screen bg-black overflow-hidden">
